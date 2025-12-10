@@ -3,37 +3,33 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:8017/api/v1',
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  baseURL: import.meta.env.VITE_API_URL
 })
 
-// Gắn token
-axiosClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('access_token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
-  }
-)
+axiosClient.defaults.headers['Cache-Control'] =
+  'no-cache, no-store, must-revalidate'
+axiosClient.defaults.headers['Pragma'] = 'no-cache'
+axiosClient.defaults.headers['Expires'] = '0'
 
-// Response interceptor: chuẩn hoá data + bắt lỗi chung
+axiosClient.interceptors.request.use(async (config) => {
+  const userString = localStorage.getItem('lms_user')
+  if (userString) {
+    const user = JSON.parse(userString)
+    // Gửi ID lên để Backend check quyền
+    if (user && user._id) {
+      config.headers['x-user-id'] = user._id
+    }
+  }
+  return config
+})
+
 axiosClient.interceptors.response.use(
-  (response) => {
-    return response.data
-  },
+  (response) => response.data,
   (error) => {
     const message =
       error?.response?.data?.message ||
       error?.message ||
       'Có lỗi xảy ra, vui lòng thử lại.'
-
     toast.error(message)
     return Promise.reject(error)
   }

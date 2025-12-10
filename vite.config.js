@@ -5,19 +5,6 @@ import svgr from 'vite-plugin-svgr'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), svgr()],
-  server: {
-    port: 8017,
-    open: true,
-
-    // 3. Cấu hình Proxy
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8017',
-        changeOrigin: true,
-        secure: false
-      }
-    }
-  },
   build: {
     outDir: 'dist',
     chunkSizeWarningLimit: 1600,
@@ -37,3 +24,4 @@ export default defineConfig({
     alias: [{ find: '~', replacement: '/src' }]
   }
 })
+
